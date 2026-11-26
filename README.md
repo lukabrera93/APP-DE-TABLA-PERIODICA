@@ -1,11 +1,26 @@
-<div align="center">
+# Atomia — Tabla Periódica Interactiva
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Aplicación educativa **100 % offline** diseñada para dispositivos móviles y escritorio, con los 118 elementos químicos, modelos moleculares y atómicos en 3D, gráficos interactivos de tendencias periódicas, modo de estudio personalizable y seguimiento de progreso.
 
-  <h1>Built with AI Studio</h2>
+**Desarrollado por Lucio Cabrera**
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Publicación en GitHub Pages
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+Este repositorio incluye el flujo automático `.github/workflows/deploy.yml` para compilar y publicar la aplicación sin errores:
 
-</div>
+1. Sube el proyecto a tu repositorio en GitHub (`main` o `master`).
+2. En GitHub, ve a **Settings → Pages** y en **Build and deployment → Source** selecciona **GitHub Actions**.
+
+## Desarrollo local
+
+```bash
+npm install
+npm run dev
+```
+
+Compilación de producción:
+
+```bash
+npm run lint
+npm run build
+```

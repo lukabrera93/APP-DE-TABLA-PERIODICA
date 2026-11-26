@@ -1,0 +1,8 @@
+{
+  "name": "Atomia",
+  "description": "Tabla periódica interactiva offline con modelos moleculares 3D, gráficos de propiedades químicas, cuestionarios personalizables y seguimiento de progreso.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
