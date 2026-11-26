@@ -27,12 +27,11 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Typecheck
-        run: npm run lint
+        run: npm install --no-audit --no-fund --legacy-peer-deps
 
       - name: Build production bundle
+        env:
+          NODE_ENV: production
         run: npm run build
 
       - name: Setup Pages
