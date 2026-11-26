@@ -593,21 +593,122 @@ export const MoleculeViewer3D: React.FC<MoleculeViewer3DProps> = ({
 
   const clickedElementData = clickedAtom ? ELEMENT_BY_SYMBOL[clickedAtom.symbol] : null;
 
+  const renderControlsContent = (compactMobile: boolean) => (
+    <div className={compactMobile ? 'space-y-2.5' : 'flex flex-wrap items-center justify-between gap-3'}>
+      {/* Render Mode Selector */}
+      <div
+        className={`grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-900 ${
+          compactMobile ? 'w-full' : 'flex items-center'
+        }`}
+      >
+        {(
+          [
+            { id: 'ball-stick', label: t.molecules.ballAndStick },
+            { id: 'space-filling', label: t.molecules.spaceFilling },
+            { id: 'bohr', label: t.molecules.bohrAtom },
+          ] as const
+        ).map((mode) => (
+          <button
+            key={mode.id}
+            type="button"
+            onClick={() => setRenderMode(mode.id)}
+            className={`min-h-[38px] rounded-md px-2 py-1.5 text-xs font-medium transition-colors truncate cursor-pointer ${
+              renderMode === mode.id
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+            }`}
+          >
+            {mode.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Molecule or Bohr Element Selector */}
+      <div className={compactMobile ? 'w-full' : 'flex flex-1 min-w-[200px] items-center gap-2'}>
+        {renderMode === 'bohr' ? (
+          <select
+            aria-label={t.molecules.selectElementAtom}
+            value={bohrSymbol}
+            onChange={(e) => setBohrSymbol(e.target.value)}
+            className="min-h-[42px] w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          >
+            {ELEMENTS.map((el) => (
+              <option key={el.number} value={el.symbol}>
+                {el.number}. {el.names[language]} ({el.symbol})
+              </option>
+            ))}
+          </select>
+        ) : (
+          <select
+            aria-label={t.molecules.selectMolecule}
+            value={selectedMoleculeId}
+            onChange={(e) => setSelectedMoleculeId(e.target.value)}
+            className="min-h-[42px] w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          >
+            {MOLECULES.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.names[language]} ({m.formula}) — {t.molecules.categories[m.category]}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      {/* Viewport Toggles */}
+      <div className={compactMobile ? 'grid grid-cols-3 gap-2' : 'flex items-center gap-1.5'}>
+        <button
+          type="button"
+          onClick={() => setAutoRotate((r) => !r)}
+          className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            autoRotate
+              ? 'border-sky-600 bg-sky-50 text-sky-700 dark:border-sky-500 dark:bg-sky-950/60 dark:text-sky-300'
+              : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+          }`}
+        >
+          <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t.molecules.autoRotate}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowLabels((l) => !l)}
+          className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            showLabels
+              ? 'border-sky-600 bg-sky-50 text-sky-700 dark:border-sky-500 dark:bg-sky-950/60 dark:text-sky-300'
+              : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+          }`}
+        >
+          <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t.molecules.labels}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => sceneRefs.current?.resetCamera()}
+          className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t.molecules.resetCamera}</span>
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <section className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mx-auto max-w-[1440px] space-y-3 px-4 py-4 sm:space-y-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl text-balance">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl text-balance">
             {t.molecules.title}
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 hidden max-w-2xl text-sm text-slate-600 dark:text-slate-400 sm:block">
             {t.molecules.subtitle}
           </p>
         </div>
       </div>
 
-      {/* Main 3D Viewport Stage (100% unobstructed center, Collapsible Bottom Dock) */}
-      <div className="relative h-[calc(100dvh-235px)] min-h-[420px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-[#07090E] sm:h-[620px] sm:rounded-xl">
+      {/* Main 3D Viewport Stage (100% unobstructed on mobile; collapsible dock on desktop) */}
+      <div className="relative h-[46dvh] min-h-[300px] max-h-[440px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-[#07090E] md:h-[620px] md:max-h-none md:rounded-xl">
         {/* Isolated Three.js WebGL Mount */}
         <div ref={mountRef} className="h-full w-full touch-none cursor-grab active:cursor-grabbing" />
 
@@ -627,33 +728,33 @@ export const MoleculeViewer3D: React.FC<MoleculeViewer3DProps> = ({
             ) : null
           )}
 
-        {/* Top-Left Minimal Spec Readout */}
-        <div className="pointer-events-none absolute left-4 top-4 max-w-xs rounded-lg border border-slate-200/90 bg-white/95 px-3.5 py-2.5 dark:border-slate-800 dark:bg-[#111827]/95">
+        {/* Top-Left Minimal Spec Readout (compact on mobile so canvas stays clear) */}
+        <div className="pointer-events-none absolute left-2.5 top-2.5 max-w-[calc(100%-20px)] rounded-lg border border-slate-200/90 bg-white/90 px-2.5 py-1.5 dark:border-slate-800 dark:bg-[#111827]/90 md:left-4 md:top-4 md:max-w-xs md:px-3.5 md:py-2.5">
           {renderMode === 'bohr' ? (
             <>
               <div className="flex items-baseline gap-2">
-                <span className="text-base font-bold text-slate-900 dark:text-slate-50">
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-50 md:text-base">
                   {currentBohrElement.names[language]}
                 </span>
-                <span className="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400">
+                <span className="font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400 md:text-xs">
                   {currentBohrElement.symbol} · Z={currentBohrElement.number}
                 </span>
               </div>
-              <p className="mt-1 font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+              <p className="mt-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300 tabular-nums md:mt-1 md:text-[11px]">
                 {t.detail.shells}: {currentBohrElement.shells.join(' · ')}
               </p>
             </>
           ) : (
             <>
               <div className="flex items-baseline gap-2">
-                <span className="text-base font-bold text-slate-900 dark:text-slate-50">
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-50 md:text-base">
                   {currentMolecule.names[language]}
                 </span>
-                <span className="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400">
+                <span className="font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400 md:text-xs">
                   {currentMolecule.formula}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              <p className="mt-0.5 hidden text-xs text-slate-600 dark:text-slate-400 md:block">
                 {currentMolecule.geometry[language]} · {currentMolecule.bondAngle} ·{' '}
                 {currentMolecule.polar ? t.molecules.polar : t.molecules.nonpolar}
               </p>
@@ -661,9 +762,9 @@ export const MoleculeViewer3D: React.FC<MoleculeViewer3DProps> = ({
           )}
         </div>
 
-        {/* Top-Right Clicked Atom Inspector (appears only when user clicks an atom) */}
+        {/* Desktop Top-Right Clicked Atom Inspector */}
         {clickedElementData && (
-          <div className="absolute right-4 top-4 w-56 rounded-lg border border-sky-500/40 bg-white/95 p-3 dark:border-sky-400/40 dark:bg-[#111827]/95">
+          <div className="hidden md:block absolute right-4 top-4 w-56 rounded-lg border border-sky-500/40 bg-white/95 p-3 dark:border-sky-400/40 dark:bg-[#111827]/95">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {t.molecules.clickedAtom}
             </div>
@@ -694,9 +795,9 @@ export const MoleculeViewer3D: React.FC<MoleculeViewer3DProps> = ({
           </div>
         )}
 
-        {/* Collapsible Bottom Control Dock */}
+        {/* Desktop Collapsible Bottom Control Dock */}
         <div
-          className="absolute bottom-4 left-1/2 z-10 w-[min(920px,94%)] -translate-x-1/2 transition-transform duration-200"
+          className="hidden md:block absolute bottom-4 left-1/2 z-10 w-[min(920px,94%)] -translate-x-1/2 transition-transform duration-200"
           style={{
             transform: dockCollapsed ? 'translate(-50%, calc(100% - 28px))' : 'translate(-50%, 0)',
           }}
@@ -723,105 +824,45 @@ export const MoleculeViewer3D: React.FC<MoleculeViewer3DProps> = ({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white/95 p-3 shadow-sm dark:border-slate-700 dark:bg-[#111827]/95">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {/* Render Mode Selector */}
-              <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-900">
-                {(
-                  [
-                    { id: 'ball-stick', label: t.molecules.ballAndStick },
-                    { id: 'space-filling', label: t.molecules.spaceFilling },
-                    { id: 'bohr', label: t.molecules.bohrAtom },
-                  ] as const
-                ).map((mode) => (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setRenderMode(mode.id)}
-                    className={`min-h-[38px] rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      renderMode === mode.id
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                  >
-                    {mode.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Molecule or Bohr Element Selector */}
-              <div className="flex flex-1 min-w-[200px] items-center gap-2">
-                {renderMode === 'bohr' ? (
-                  <select
-                    aria-label={t.molecules.selectElementAtom}
-                    value={bohrSymbol}
-                    onChange={(e) => setBohrSymbol(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                  >
-                    {ELEMENTS.map((el) => (
-                      <option key={el.number} value={el.symbol}>
-                        {el.number}. {el.names[language]} ({el.symbol})
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <select
-                    aria-label={t.molecules.selectMolecule}
-                    value={selectedMoleculeId}
-                    onChange={(e) => setSelectedMoleculeId(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                  >
-                    {MOLECULES.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.names[language]} ({m.formula}) — {t.molecules.categories[m.category]}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
-              {/* Viewport Toggles */}
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setAutoRotate((r) => !r)}
-                  className={`inline-flex min-h-[40px] items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    autoRotate
-                      ? 'border-sky-600 bg-sky-50 text-sky-700 dark:border-sky-500 dark:bg-sky-950/60 dark:text-sky-300'
-                      : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                  }`}
-                >
-                  <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.molecules.autoRotate}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowLabels((l) => !l)}
-                  className={`inline-flex min-h-[40px] items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    showLabels
-                      ? 'border-sky-600 bg-sky-50 text-sky-700 dark:border-sky-500 dark:bg-sky-950/60 dark:text-sky-300'
-                      : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                  }`}
-                >
-                  <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.molecules.labels}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => sceneRefs.current?.resetCamera()}
-                  className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.molecules.resetCamera}</span>
-                </button>
-              </div>
-            </div>
+            {renderControlsContent(false)}
           </div>
         </div>
       </div>
 
-      {/* Molecule Details Summary Strip below 3D viewport */}
+      {/* Mobile Clicked Atom Card (below 3D stage so it never covers the model) */}
+      {clickedElementData && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-500/40 bg-white p-3 dark:border-sky-400/40 dark:bg-[#111827] md:hidden">
+          <div className="min-w-0">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {t.molecules.clickedAtom}
+            </div>
+            <div className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+              {clickedElementData.names[language]} ({clickedElementData.symbol} · Z={clickedElementData.number})
+            </div>
+            <div className="font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+              {clickedElementData.atomicMass.toFixed(2)} u
+              {clickedElementData.electronegativity !== null
+                ? ` · χ ${clickedElementData.electronegativity.toFixed(2)}`
+                : ''}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onInspectElementInTable(clickedElementData)}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white dark:bg-sky-500 dark:text-slate-950 cursor-pointer"
+          >
+            <span>{t.molecules.openInTable}</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Mobile Dedicated Control Panel (below 3D stage, completely outside the canvas) */}
+      <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111827] md:hidden">
+        {renderControlsContent(true)}
+      </div>
+
+      {/* Molecule Details Summary Strip below controls */}
       {renderMode !== 'bohr' && (
         <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111827] md:grid-cols-12">
           <div className="md:col-span-6">
