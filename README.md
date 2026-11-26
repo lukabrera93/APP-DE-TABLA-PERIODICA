@@ -4,23 +4,18 @@ Aplicación educativa **100 % offline** diseñada para dispositivos móviles y e
 
 **Desarrollado por Lucio Cabrera**
 
-## Publicación en GitHub Pages
+## Cómo publicar en GitHub Pages (sin errores)
 
-Este repositorio incluye el flujo automático `.github/workflows/deploy.yml` para compilar y publicar la aplicación sin errores:
+Puedes publicarla de cualquiera de estas dos maneras:
 
-1. Sube el proyecto a tu repositorio en GitHub (`main` o `master`).
-2. En GitHub, ve a **Settings → Pages** y en **Build and deployment → Source** selecciona **GitHub Actions**.
+### Opción 1: Carpeta `/docs` (más rápida)
+1. En GitHub, abre **Settings → Pages**.
+2. En **Build and deployment → Source**, elige **Deploy from a branch**.
+3. Selecciona la rama **`main`** y la carpeta **`/docs`**, y guarda.
 
-## Desarrollo local
+### Opción 2: GitHub Actions (compilación automática)
+1. En GitHub, abre **Settings → Pages**.
+2. En **Build and deployment → Source**, elige **GitHub Actions**.
+3. La aplicación se compilará y publicará automáticamente con `.github/workflows/deploy.yml`.
 
-```bash
-npm install
-npm run dev
-```
-
-Compilación de producción:
-
-```bash
-npm run lint
-npm run build
-```
+> **Importante**: No selecciones la carpeta `/ (root)` en *Deploy from a branch*, porque la raíz contiene el código fuente TypeScript sin compilar. Usa `/docs` o **GitHub Actions**.
