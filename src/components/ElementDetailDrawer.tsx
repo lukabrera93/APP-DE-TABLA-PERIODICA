@@ -110,10 +110,10 @@ export const ElementDetailDrawer: React.FC<ElementDetailDrawerProps> = ({
             <div
               className={`flex h-15 w-15 shrink-0 flex-col items-center justify-center rounded-2xl border ${catStyle.cellBg} ${catStyle.cellBorder}`}
             >
-              <span className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+              <span className={`font-mono text-[11px] font-medium tabular-nums ${catStyle.cellSubText}`}>
                 {element.number}
               </span>
-              <span className="text-2xl font-bold leading-none text-slate-900 dark:text-slate-50">
+              <span className={`text-2xl font-bold leading-none ${catStyle.cellText}`}>
                 {element.symbol}
               </span>
             </div>

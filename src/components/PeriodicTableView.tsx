@@ -534,10 +534,10 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                 <div
                   className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border ${cellStyle.cellBg} ${cellStyle.cellBorder}`}
                 >
-                  <span className="font-mono text-[10px] leading-none text-slate-600 dark:text-slate-300 tabular-nums">
+                  <span className={`font-mono text-[10px] leading-none tabular-nums ${cellStyle.cellSubText}`}>
                     {el.number}
                   </span>
-                  <span className="mt-0.5 text-lg font-bold leading-none text-slate-900 dark:text-slate-50">
+                  <span className={`mt-0.5 text-lg font-bold leading-none ${cellStyle.cellText}`}>
                     {el.symbol}
                   </span>
                 </div>
@@ -578,13 +578,13 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
             >
               <div
                 style={{ gridRow: 6, gridColumn: 3 }}
-                className="flex items-center justify-center rounded-md border border-dashed border-violet-300/70 bg-violet-50/40 p-1 text-center font-mono text-[10px] font-medium text-violet-700 dark:border-violet-800/70 dark:bg-violet-950/20 dark:text-violet-300"
+                className="flex items-center justify-center rounded-md border border-violet-700 bg-violet-600 p-1 text-center font-mono text-[10px] font-semibold text-white"
               >
                 57–71
               </div>
               <div
                 style={{ gridRow: 7, gridColumn: 3 }}
-                className="flex items-center justify-center rounded-md border border-dashed border-fuchsia-300/70 bg-fuchsia-50/40 p-1 text-center font-mono text-[10px] font-medium text-fuchsia-700 dark:border-fuchsia-800/70 dark:bg-fuchsia-950/20 dark:text-fuchsia-300"
+                className="flex items-center justify-center rounded-md border border-pink-800 bg-pink-700 p-1 text-center font-mono text-[10px] font-semibold text-white"
               >
                 89–103
               </div>
@@ -610,9 +610,17 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                 const isMastered = masteredElements.includes(el.number);
                 const cellStyle =
                   colorMode === 'block' ? BLOCK_STYLES[el.block] : CATEGORY_STYLES[el.category];
-                const heatStyle = getOverlayHeatStyle(el, colorMode, isDark);
+                const heat = getOverlayHeatStyle(el, colorMode, isDark);
                 const dynState = getStateAtTemperature(el, temperatureK);
                 const stateMarker = dynState === 'gas' ? 'G' : dynState === 'liquid' ? 'L' : 'S';
+
+                const isSolidColored = colorMode === 'category' || colorMode === 'block' || heat.hasValue;
+                const primaryTextClass = isSolidColored
+                  ? 'text-white'
+                  : 'text-slate-800 dark:text-slate-100';
+                const secondaryTextClass = isSolidColored
+                  ? 'text-white/85'
+                  : 'text-slate-600 dark:text-slate-300';
 
                 return (
                   <button
@@ -625,7 +633,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                     style={{
                       gridRow: el.gridRow,
                       gridColumn: el.gridCol,
-                      ...heatStyle,
+                      ...heat.style,
                     }}
                     title={`${el.number} ${el.names[language]} (${el.symbol}) · ${t.table.blocks[el.block]}`}
                     className={`group relative flex min-h-[54px] flex-col justify-between rounded-md border p-1 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
@@ -634,28 +642,32 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                         : ''
                     } ${
                       isMatch
-                        ? 'opacity-100 hover:-translate-y-0.5 hover:shadow-sm'
+                        ? 'opacity-100 hover:-translate-y-0.5 hover:shadow-md'
                         : 'opacity-20 saturate-0'
-                    } ${isSelected ? 'ring-2 ring-sky-600 dark:ring-sky-400 z-10' : ''}`}
+                    } ${
+                      isSelected
+                        ? 'ring-2 ring-slate-900 ring-offset-1 dark:ring-white dark:ring-offset-[#0B0E17] z-10'
+                        : ''
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-0.5 leading-none">
-                      <span className="font-mono text-[9px] font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+                      <span className={`font-mono text-[9px] font-medium tabular-nums ${secondaryTextClass}`}>
                         {el.number}
                       </span>
-                      <span className="font-mono text-[8px] font-medium text-slate-500 dark:text-slate-400">
+                      <span className={`font-mono text-[8px] font-medium ${secondaryTextClass}`}>
                         {isMastered ? (
-                          <Check className="h-2.5 w-2.5 text-emerald-600 dark:text-emerald-400" />
+                          <Check className={`h-2.5 w-2.5 ${primaryTextClass}`} />
                         ) : (
                           `${el.block}·${stateMarker}`
                         )}
                       </span>
                     </div>
 
-                    <div className="text-center text-sm font-bold leading-tight text-slate-900 dark:text-slate-50">
+                    <div className={`text-center text-sm font-bold leading-tight ${primaryTextClass}`}>
                       {el.symbol}
                     </div>
 
-                    <div className="truncate text-center text-[9px] leading-tight text-slate-700 dark:text-slate-300">
+                    <div className={`truncate text-center text-[9px] leading-tight ${secondaryTextClass}`}>
                       {colorMode === 'block'
                         ? t.table.blocks[el.block]
                         : colorMode === 'electronegativity'
