@@ -16,10 +16,13 @@ export type ElementCategory =
   | 'actinide'
   | 'unknown';
 
+export type ElementBlock = 's' | 'p' | 'd' | 'f';
+
 export type MatterState = 'solid' | 'liquid' | 'gas';
 
 export type ColorOverlayMode =
   | 'category'
+  | 'block'
   | 'electronegativity'
   | 'atomic-radius'
   | 'ionization';
@@ -37,6 +40,7 @@ export interface ChemicalElement {
   names: LocalizedText;
   atomicMass: number;
   category: ElementCategory;
+  block: ElementBlock;
   group: number; // 1..18 (3 for lanthanides/actinides)
   period: number; // 1..7
   gridRow: number; // 1..10

@@ -5,12 +5,13 @@ import { Translations } from '../i18n/translations';
 import {
   ChemicalElement,
   ColorOverlayMode,
+  ElementBlock,
   ElementCategory,
   Language,
   MatterState,
   ThemeMode,
 } from '../types/chemistry';
-import { CATEGORY_STYLES, getOverlayHeatStyle } from '../utils/themeColors';
+import { BLOCK_STYLES, CATEGORY_STYLES, getOverlayHeatStyle } from '../utils/themeColors';
 import { ElementDetailDrawer } from './ElementDetailDrawer';
 
 interface PeriodicTableViewProps {
@@ -38,6 +39,8 @@ const CATEGORIES: ElementCategory[] = [
   'unknown',
 ];
 
+const BLOCKS: ElementBlock[] = ['s', 'p', 'd', 'f'];
+
 export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
   language,
   theme,
@@ -52,6 +55,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<ElementCategory | 'all'>('all');
   const [groupFilter, setGroupFilter] = useState<number | 'all'>('all');
+  const [blockFilter, setBlockFilter] = useState<ElementBlock | 'all'>('all');
   const [stateFilter, setStateFilter] = useState<MatterState | 'all'>('all');
   const [temperatureK, setTemperatureK] = useState<number>(298);
   const [enMin, setEnMin] = useState<number>(0);
@@ -90,6 +94,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
 
       if (categoryFilter !== 'all' && el.category !== categoryFilter) return false;
       if (groupFilter !== 'all' && el.group !== groupFilter) return false;
+      if (blockFilter !== 'all' && el.block !== blockFilter) return false;
 
       const currentState = getStateAtTemperature(el, temperatureK);
       if (stateFilter !== 'all' && currentState !== stateFilter) return false;
@@ -102,7 +107,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
 
       return true;
     });
-  }, [search, categoryFilter, groupFilter, stateFilter, temperatureK, enMin, enMax, includeNoEn, language]);
+  }, [search, categoryFilter, groupFilter, blockFilter, stateFilter, temperatureK, enMin, enMax, includeNoEn, language]);
 
   const matchingNumbers = useMemo(
     () => new Set(matchingElements.map((e) => e.number)),
@@ -112,6 +117,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
   const activeFilterCount =
     (categoryFilter !== 'all' ? 1 : 0) +
     (groupFilter !== 'all' ? 1 : 0) +
+    (blockFilter !== 'all' ? 1 : 0) +
     (stateFilter !== 'all' ? 1 : 0) +
     (temperatureK !== 298 ? 1 : 0) +
     (enMin > 0 || enMax < 4.0 || !includeNoEn ? 1 : 0);
@@ -122,6 +128,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
     setSearch('');
     setCategoryFilter('all');
     setGroupFilter('all');
+    setBlockFilter('all');
     setStateFilter('all');
     setTemperatureK(298);
     setEnMin(0);
@@ -171,8 +178,31 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
         </select>
       </div>
 
+      {/* Block (s, p, d, f) */}
+      <div className="lg:col-span-3">
+        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+          {t.table.blockLabel}
+        </span>
+        <div className="mt-1.5 grid grid-cols-5 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-900">
+          {(['all', 's', 'p', 'd', 'f'] as const).map((blk) => (
+            <button
+              key={blk}
+              type="button"
+              onClick={() => setBlockFilter(blk)}
+              className={`min-h-[36px] rounded-lg px-1.5 py-1.5 font-mono text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                blockFilter === blk
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+              }`}
+            >
+              {blk === 'all' ? t.table.allBlocks : blk}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* State of Matter */}
-      <div className="lg:col-span-4">
+      <div className="lg:col-span-2">
         <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
           {t.table.stateLabel}
         </span>
@@ -182,7 +212,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
               key={st}
               type="button"
               onClick={() => setStateFilter(st)}
-              className={`min-h-[36px] rounded-lg px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap truncate cursor-pointer ${
+              className={`min-h-[36px] rounded-lg px-1.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap truncate cursor-pointer ${
                 stateFilter === st
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -195,7 +225,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
       </div>
 
       {/* Color Overlay */}
-      <div className="lg:col-span-3">
+      <div className="lg:col-span-2">
         <label htmlFor="color-mode" className="block text-xs font-medium text-slate-600 dark:text-slate-400">
           {t.table.colorBy}
         </label>
@@ -206,6 +236,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
           className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         >
           <option value="category">{t.table.colorModes.category}</option>
+          <option value="block">{t.table.colorModes.block}</option>
           <option value="electronegativity">{t.table.colorModes.electronegativity}</option>
           <option value="atomic-radius">{t.table.colorModes['atomic-radius']}</option>
           <option value="ionization">{t.table.colorModes.ionization}</option>
@@ -412,36 +443,76 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
         {renderFilterControls()}
       </div>
 
-      {/* Category Quick Legend (horizontal swipeable strip on mobile) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs text-slate-600 dark:text-slate-400 thin-scrollbar">
-        {CATEGORIES.filter((c) => c !== 'unknown').map((cat) => {
-          const active = categoryFilter === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategoryFilter(active ? 'all' : cat)}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-slate-200 font-semibold text-slate-900 dark:bg-slate-800 dark:text-slate-50'
-                  : 'hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
-              }`}
-            >
-              <span
-                className={`h-2.5 w-2.5 rounded-xs ${CATEGORY_STYLES[cat].accentDot}`}
-                aria-hidden="true"
-              />
-              <span>{t.categories[cat]}</span>
-            </button>
-          );
-        })}
+      {/* Block Quick Strip (s, p, d, f) + Category Quick Legend */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs text-slate-600 dark:text-slate-400 thin-scrollbar">
+          <span className="font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+            {t.table.blockLabel}:
+          </span>
+          {BLOCKS.map((blk) => {
+            const active = blockFilter === blk;
+            return (
+              <button
+                key={blk}
+                type="button"
+                onClick={() => setBlockFilter(active ? 'all' : blk)}
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'border-sky-600 bg-sky-50 font-semibold text-sky-700 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-300'
+                    : 'border-slate-200 bg-white hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span
+                  className={`h-2.5 w-2.5 rounded-xs ${BLOCK_STYLES[blk].accentDot}`}
+                  aria-hidden="true"
+                />
+                <span>{t.table.blocks[blk]}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setColorMode(colorMode === 'block' ? 'category' : 'block')}
+            className={`ml-auto inline-flex min-h-[34px] items-center rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+              colorMode === 'block'
+                ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                : 'text-sky-600 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/40'
+            }`}
+          >
+            {colorMode === 'block' ? t.table.colorModes.category : t.table.colorModes.block}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs text-slate-600 dark:text-slate-400 thin-scrollbar">
+          {CATEGORIES.filter((c) => c !== 'unknown').map((cat) => {
+            const active = categoryFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(active ? 'all' : cat)}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-slate-200 font-semibold text-slate-900 dark:bg-slate-800 dark:text-slate-50'
+                    : 'hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
+                }`}
+              >
+                <span
+                  className={`h-2.5 w-2.5 rounded-xs ${CATEGORY_STYLES[cat].accentDot}`}
+                  aria-hidden="true"
+                />
+                <span>{t.categories[cat]}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* View Mode 1: Thumb-Friendly Cards / Tap List */}
       {mobileView === 'cards' ? (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {matchingElements.map((el) => {
-            const catStyle = CATEGORY_STYLES[el.category];
+            const cellStyle = colorMode === 'block' ? BLOCK_STYLES[el.block] : CATEGORY_STYLES[el.category];
             const dynState = getStateAtTemperature(el, temperatureK);
             const isMastered = masteredElements.includes(el.number);
             const isSelected = selectedElement.number === el.number && detailOpen;
@@ -461,7 +532,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                 }`}
               >
                 <div
-                  className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border ${catStyle.cellBg} ${catStyle.cellBorder}`}
+                  className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border ${cellStyle.cellBg} ${cellStyle.cellBorder}`}
                 >
                   <span className="font-mono text-[10px] leading-none text-slate-600 dark:text-slate-300 tabular-nums">
                     {el.number}
@@ -475,6 +546,9 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
                       {el.names[language]}
+                    </span>
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0">
+                      {el.block}
                     </span>
                     {isMastered && (
                       <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -534,7 +608,8 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                 const isMatch = matchingNumbers.has(el.number);
                 const isSelected = selectedElement.number === el.number && detailOpen;
                 const isMastered = masteredElements.includes(el.number);
-                const catStyle = CATEGORY_STYLES[el.category];
+                const cellStyle =
+                  colorMode === 'block' ? BLOCK_STYLES[el.block] : CATEGORY_STYLES[el.category];
                 const heatStyle = getOverlayHeatStyle(el, colorMode, isDark);
                 const dynState = getStateAtTemperature(el, temperatureK);
                 const stateMarker = dynState === 'gas' ? 'G' : dynState === 'liquid' ? 'L' : 'S';
@@ -552,9 +627,11 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                       gridColumn: el.gridCol,
                       ...heatStyle,
                     }}
-                    title={`${el.number} ${el.names[language]} (${el.symbol})`}
+                    title={`${el.number} ${el.names[language]} (${el.symbol}) · ${t.table.blocks[el.block]}`}
                     className={`group relative flex min-h-[54px] flex-col justify-between rounded-md border p-1 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                      colorMode === 'category' ? `${catStyle.cellBg} ${catStyle.cellBorder}` : ''
+                      colorMode === 'category' || colorMode === 'block'
+                        ? `${cellStyle.cellBg} ${cellStyle.cellBorder}`
+                        : ''
                     } ${
                       isMatch
                         ? 'opacity-100 hover:-translate-y-0.5 hover:shadow-sm'
@@ -569,7 +646,7 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                         {isMastered ? (
                           <Check className="h-2.5 w-2.5 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          stateMarker
+                          `${el.block}·${stateMarker}`
                         )}
                       </span>
                     </div>
@@ -579,7 +656,9 @@ export const PeriodicTableView: React.FC<PeriodicTableViewProps> = ({
                     </div>
 
                     <div className="truncate text-center text-[9px] leading-tight text-slate-700 dark:text-slate-300">
-                      {colorMode === 'electronegativity'
+                      {colorMode === 'block'
+                        ? t.table.blocks[el.block]
+                        : colorMode === 'electronegativity'
                         ? el.electronegativity !== null
                           ? el.electronegativity.toFixed(2)
                           : '—'

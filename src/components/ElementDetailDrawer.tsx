@@ -37,6 +37,7 @@ export const ElementDetailDrawer: React.FC<ElementDetailDrawerProps> = ({
 
   const rows: { label: string; value: string }[] = [
     { label: t.detail.atomicMass, value: `${element.atomicMass.toFixed(3)} u` },
+    { label: t.detail.block, value: t.table.blocks[element.block] },
     {
       label: t.detail.electronegativity,
       value:
@@ -119,7 +120,7 @@ export const ElementDetailDrawer: React.FC<ElementDetailDrawerProps> = ({
             <div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{name}</h2>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                {categoryLabel} · {t.table.groupLabel} {element.group} · {t.charts.periodFilter} {element.period}
+                {categoryLabel} · {t.table.groupLabel} {element.group} · {t.charts.periodFilter} {element.period} · {t.table.blocks[element.block]}
               </p>
             </div>
           </div>

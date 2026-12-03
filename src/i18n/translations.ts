@@ -1,4 +1,4 @@
-import { ElementCategory, Language, MatterState, QuizScope, QuizTopic } from '../types/chemistry';
+import { ElementBlock, ElementCategory, Language, MatterState, QuizScope, QuizTopic } from '../types/chemistry';
 
 export const LANGUAGE_LABELS: Record<Language, string> = {
   es: 'ES',
@@ -44,6 +44,9 @@ export interface Translations {
     allCategories: string;
     groupLabel: string;
     allGroups: string;
+    blockLabel: string;
+    allBlocks: string;
+    blocks: Record<ElementBlock, string>;
     stateLabel: string;
     allStates: string;
     temperatureLabel: string;
@@ -53,6 +56,7 @@ export interface Translations {
     colorBy: string;
     colorModes: {
       category: string;
+      block: string;
       electronegativity: string;
       'atomic-radius': string;
       ionization: string;
@@ -70,6 +74,7 @@ export interface Translations {
   detail: {
     atomicNumber: string;
     atomicMass: string;
+    block: string;
     electronegativity: string;
     stateAtTemp: string;
     stateAtSTP: string;
@@ -277,6 +282,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       allCategories: 'Todas las familias',
       groupLabel: 'Grupo IUPAC',
       allGroups: 'Todos (1–18)',
+      blockLabel: 'Bloque',
+      allBlocks: 'Todos',
+      blocks: {
+        s: 'Bloque s',
+        p: 'Bloque p',
+        d: 'Bloque d',
+        f: 'Bloque f',
+      },
       stateLabel: 'Estado físico',
       allStates: 'Todos',
       temperatureLabel: 'Temperatura simulada',
@@ -286,6 +299,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       colorBy: 'Colorear por',
       colorModes: {
         category: 'Categoría',
+        block: 'Bloque (s, p, d, f)',
         electronegativity: 'Electronegatividad',
         'atomic-radius': 'Radio atómico',
         ionization: 'Energía de ionización',
@@ -303,6 +317,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     detail: {
       atomicNumber: 'Número atómico',
       atomicMass: 'Masa atómica',
+      block: 'Bloque electrónico',
       electronegativity: 'Electronegatividad',
       stateAtTemp: 'Estado a temp. simulada',
       stateAtSTP: 'Estado estándar (STP)',
@@ -536,6 +551,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       allCategories: 'All families',
       groupLabel: 'IUPAC Group',
       allGroups: 'All (1–18)',
+      blockLabel: 'Block',
+      allBlocks: 'All',
+      blocks: {
+        s: 's-block',
+        p: 'p-block',
+        d: 'd-block',
+        f: 'f-block',
+      },
       stateLabel: 'Matter state',
       allStates: 'All',
       temperatureLabel: 'Simulated temperature',
@@ -545,6 +568,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       colorBy: 'Color by',
       colorModes: {
         category: 'Category',
+        block: 'Block (s, p, d, f)',
         electronegativity: 'Electronegativity',
         'atomic-radius': 'Atomic radius',
         ionization: 'Ionization energy',
@@ -562,6 +586,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     detail: {
       atomicNumber: 'Atomic number',
       atomicMass: 'Atomic mass',
+      block: 'Electron block',
       electronegativity: 'Electronegativity',
       stateAtTemp: 'State at simulated temp.',
       stateAtSTP: 'Standard state (STP)',
@@ -795,6 +820,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       allCategories: 'Toutes les familles',
       groupLabel: 'Groupe IUPAC',
       allGroups: 'Tous (1–18)',
+      blockLabel: 'Bloc',
+      allBlocks: 'Tous',
+      blocks: {
+        s: 'Bloc s',
+        p: 'Bloc p',
+        d: 'Bloc d',
+        f: 'Bloc f',
+      },
       stateLabel: 'État physique',
       allStates: 'Tous',
       temperatureLabel: 'Température simulée',
@@ -804,6 +837,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       colorBy: 'Colorer par',
       colorModes: {
         category: 'Catégorie',
+        block: 'Bloc (s, p, d, f)',
         electronegativity: 'Électronégativité',
         'atomic-radius': 'Rayon atomique',
         ionization: "Énergie d'ionisation",
@@ -821,6 +855,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     detail: {
       atomicNumber: 'Numéro atomique',
       atomicMass: 'Masse atomique',
+      block: 'Bloc électronique',
       electronegativity: 'Électronégativité',
       stateAtTemp: 'État à temp. simulée',
       stateAtSTP: 'État standard (CNTP)',
@@ -1054,6 +1089,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       allCategories: 'Todas as famílias',
       groupLabel: 'Grupo IUPAC',
       allGroups: 'Todos (1–18)',
+      blockLabel: 'Bloco',
+      allBlocks: 'Todos',
+      blocks: {
+        s: 'Bloco s',
+        p: 'Bloco p',
+        d: 'Bloco d',
+        f: 'Bloco f',
+      },
       stateLabel: 'Estado físico',
       allStates: 'Todos',
       temperatureLabel: 'Temperatura simulada',
@@ -1063,6 +1106,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       colorBy: 'Colorir por',
       colorModes: {
         category: 'Categoria',
+        block: 'Bloco (s, p, d, f)',
         electronegativity: 'Eletronegatividade',
         'atomic-radius': 'Raio atômico',
         ionization: 'Energia de ionização',
@@ -1080,6 +1124,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     detail: {
       atomicNumber: 'Número atômico',
       atomicMass: 'Massa atômica',
+      block: 'Bloco eletrônico',
       electronegativity: 'Eletronegatividade',
       stateAtTemp: 'Estado na temp. simulada',
       stateAtSTP: 'Estado padrão (CNTP)',

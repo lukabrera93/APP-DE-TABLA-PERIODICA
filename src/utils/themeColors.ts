@@ -1,4 +1,4 @@
-import { ChemicalElement, ColorOverlayMode, ElementCategory } from '../types/chemistry';
+import { ChemicalElement, ColorOverlayMode, ElementBlock, ElementCategory } from '../types/chemistry';
 
 export interface CategoryStyle {
   cellBg: string;
@@ -6,6 +6,33 @@ export interface CategoryStyle {
   accentDot: string;
   swatchHex: string;
 }
+
+export const BLOCK_STYLES: Record<ElementBlock, CategoryStyle> = {
+  s: {
+    cellBg: 'bg-rose-50/90 dark:bg-rose-950/35',
+    cellBorder: 'border-rose-200 dark:border-rose-800/60',
+    accentDot: 'bg-rose-500',
+    swatchHex: '#E11D48',
+  },
+  p: {
+    cellBg: 'bg-amber-50/90 dark:bg-amber-950/35',
+    cellBorder: 'border-amber-200 dark:border-amber-800/60',
+    accentDot: 'bg-amber-500',
+    swatchHex: '#D97706',
+  },
+  d: {
+    cellBg: 'bg-sky-50/85 dark:bg-sky-950/30',
+    cellBorder: 'border-sky-200 dark:border-sky-800/55',
+    accentDot: 'bg-sky-500',
+    swatchHex: '#0284C7',
+  },
+  f: {
+    cellBg: 'bg-violet-50/85 dark:bg-violet-950/35',
+    cellBorder: 'border-violet-200 dark:border-violet-800/55',
+    accentDot: 'bg-violet-500',
+    swatchHex: '#7C3AED',
+  },
+};
 
 export const CATEGORY_STYLES: Record<ElementCategory, CategoryStyle> = {
   'alkali-metal': {
@@ -75,7 +102,7 @@ export function getOverlayHeatStyle(
   mode: ColorOverlayMode,
   isDark: boolean
 ): { backgroundColor?: string; borderColor?: string } {
-  if (mode === 'category') return {};
+  if (mode === 'category' || mode === 'block') return {};
 
   let t: number | null = null;
   if (mode === 'electronegativity' && el.electronegativity !== null) {

@@ -1,4 +1,11 @@
-import { ChemicalElement, ElementCategory, MatterState } from '../types/chemistry';
+import { ChemicalElement, ElementBlock, ElementCategory, MatterState } from '../types/chemistry';
+
+function getElementBlock(number: number, group: number, category: ElementCategory): ElementBlock {
+  if (category === 'lanthanide' || category === 'actinide') return 'f';
+  if (number === 2 || group <= 2) return 's';
+  if (group >= 13) return 'p';
+  return 'd';
+}
 
 type RawTuple = [
   number,         // 0: atomic number
@@ -155,6 +162,7 @@ export const ELEMENTS: ChemicalElement[] = RAW_ELEMENTS.map((e) => ({
   names: { es: e[2], en: e[3], fr: e[4], pt: e[5] },
   atomicMass: e[6],
   category: e[7],
+  block: getElementBlock(e[0], e[8], e[7]),
   group: e[8],
   period: e[9],
   gridRow: e[10],
